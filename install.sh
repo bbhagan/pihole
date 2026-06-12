@@ -53,6 +53,15 @@ else
 fi
 
 echo " "
+if [ -e "/usr/bin/btop" ]
+then
+    echo "Not installing btop"
+else
+    echo "Install btop"
+    sudo apt-get install btop
+fi
+
+echo " "
 echo "Cloning repo, copying, moving files"
 sudo git clone https://github.com/bbhagan/pihole /srv/docker/pihole &>> $INSTALL_LOG
 sudo cp /srv/docker/pihole/pihole-docker-compose.service /etc/systemd/system/pihole-docker-compose.service
