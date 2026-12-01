@@ -11,7 +11,7 @@ services:
     environment:
       - TZ=America/Los_Angeles
       - FTLCONF_dns_upstreams=192.168.10.10#5053
-      - FTLCONF_dnsmasq_listening=all
+      - FTLCONF_dns_listeningMode=ALL
     volumes:
       - ./etc-pihole:/etc/pihole
       - ./etc-dnsmasq.d:/etc/dnsmasq.d
