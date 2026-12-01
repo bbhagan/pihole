@@ -68,7 +68,8 @@ else
 fi
 
 echo " "
-if command -v rfkill >/dev/null
+# rfkill lives in /usr/sbin, which isn't on a normal user's PATH on Debian; run it with sudo.
+if sudo sh -c "command -v rfkill" >/dev/null
 then
     echo "Not installing rfkill"
 else
@@ -113,12 +114,12 @@ cp "$REPO_DIR/uninstall-pihole-docker.sh" .
 echo " "
 echo "RFKill service and starting"
 echo "Before:"
-rfkill
+sudo rfkill
 sudo systemctl enable rfkill &>> "$INSTALL_LOG"
 sudo systemctl restart rfkill &>> "$INSTALL_LOG"
 sleep 3 #sleep is to make sure everything is totally up before testing
 echo "After:"
-rfkill
+sudo rfkill
 
 echo " "
 echo "Making a service and starting"
