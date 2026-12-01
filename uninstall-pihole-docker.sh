@@ -2,7 +2,6 @@
 set -u
 
 REPO_DIR=/srv/docker/pihole
-WIRED="Wired connection 1"
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 sudo systemctl stop pihole-docker-compose
@@ -16,7 +15,9 @@ echo "Turning Wi-Fi and Bluetooth back on"
 sudo rfkill unblock wifi
 sudo rfkill unblock bluetooth
 
-if nmcli -t -f NAME connection show | grep -qx "$WIRED"; then
+# The active wired connection: "Wired connection 1" on older images, "netplan-eth0" on newer ones.
+WIRED=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2=="802-3-ethernet" {print $1; exit}' || true)
+if [ -n "$WIRED" ]; then
     echo "Putting DNS back to the servers DHCP provides"
     sudo nmcli connection modify "$WIRED" ipv4.dns "" ipv4.ignore-auto-dns no
     WIRED_DEVICE=$(nmcli -g GENERAL.DEVICES connection show "$WIRED")

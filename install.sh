@@ -11,7 +11,6 @@ BOLD="\033[0;1m"
 INSTALL_INIT_PATH=$(pwd)
 INSTALL_LOG=$INSTALL_INIT_PATH/pihole_install.log
 REPO_DIR=/srv/docker/pihole
-WIRED="Wired connection 1"
 echo "Install log: $INSTALL_LOG"
 
 # Under `curl ... | bash` the script arrives on stdin, so nothing below may read stdin:
@@ -31,7 +30,9 @@ echo "Google IP via pihole: $(dig @127.0.0.1 +short google.com || true)"
 
 echo " "
 echo "Adding hard DNS Servers"
-if nmcli -t -f NAME connection show | grep -qx "$WIRED"; then
+# The active wired connection: "Wired connection 1" on older images, "netplan-eth0" on newer ones.
+WIRED=$(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2=="802-3-ethernet" {print $1; exit}' || true)
+if [ -n "$WIRED" ]; then
     # Use only these servers (not DHCP's, which may point back at this Pi-hole), and apply now.
     sudo nmcli connection modify "$WIRED" ipv4.dns "1.1.1.1,8.8.8.8,9.9.9.9" ipv4.ignore-auto-dns yes
     WIRED_DEVICE=$(nmcli -g GENERAL.DEVICES connection show "$WIRED")
@@ -42,7 +43,7 @@ if nmcli -t -f NAME connection show | grep -qx "$WIRED"; then
     echo "Local DNS Servers:"
     nmcli connection show "$WIRED" | grep "ipv4.dns:"
 else
-    echo "No NetworkManager connection named '$WIRED'; leaving DNS settings alone"
+    echo "No active wired NetworkManager connection; leaving DNS settings alone"
 fi
 
 echo " "
@@ -64,6 +65,15 @@ then
 else
     echo "Install dnsutils"
     apt_get install dnsutils
+fi
+
+echo " "
+if command -v rfkill >/dev/null
+then
+    echo "Not installing rfkill"
+else
+    echo "Install rfkill"
+    apt_get install rfkill
 fi
 
 echo " "
