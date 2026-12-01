@@ -1,7 +1,8 @@
 [Unit]
 Description=Docker Compose Application Service
 Requires=docker.service
-After=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
 
 [Service]
 Type=oneshot
